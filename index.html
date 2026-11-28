@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Guardian Line</title>
+<meta name="description" content="Every unknown call to your parent, screened while you watch.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT,WONK@9..144,300..600,0..100,0..1&family=Instrument+Sans:wght@400;500;600;700&display=swap">
+<!-- supabase-js, pinned version with Subresource Integrity -->
+<script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.js" integrity="sha384-rwykjmWNwVxboyFmvK9OXN0wj9hnMHA2aAHtits54DuACyCq0M2PrSNxhRb+hvXT" crossorigin="anonymous"></script>
+<style>
+:root {
+  --night: #0B3D40; --night-2: #0E4649; --teal: #0F5C61; --teal-50: #EEF7F6; --teal-100: #DDEFEE;
+  --paper: #F6F1E8; --paper-2: #EEE5D5; --white: #FFFFFF; --ink: #17211F; --ink-2: #3A4744; --mist: #BFD6D3;
+  --amber: #E3A33B; --amber-100: #FBEBCB; --amber-800: #7A4E06; --line: #D9CFBE; --line-n: rgba(246,241,232,.18); --field: #6B7684;
+  --error: #A3241C; --error-bg: #FBEAE8; --ok: #1D6B3A; --ok-bg: #E8F4EC; --focus: #1F5FBF;
+
+  --serif: "Fraunces", Georgia, serif;
+  --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --fs-display: clamp(44px, 2.6vw + 35px, 72px);
+  --fs-h2: clamp(36px, 1.6vw + 29px, 52px);
+  --fs-h3: clamp(23px, .2vw + 21px, 25px);
+  --fs-lead: clamp(21px, .2vw + 19px, 23px);
+  --fs-body: 20px;
+  --fs-small: 18px;
+  --gutter: 32px;
+  --cols: 12;
+  --section: 128px;
+  --r-s: 12px; --r-m: 20px; --r-l: 28px;
+  --header-h: 88px;
+  --ring: var(--focus);
+}
+@media (max-width: 767px) {
+  :root { --gutter: 16px; --cols: 4; --section: 80px; --header-h: 68px; }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-padding-top: 96px; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--paper); color: var(--ink);
+  font-family: var(--sans); font-size: var(--fs-body); line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+img, svg { display: block; max-width: 100%; }
+h1, h2, h3, p, ol, ul, figure, fieldset { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2 {
+  font-family: var(--serif); font-weight: 400;
+  font-variation-settings: "SOFT" 60, "WONK" 0;
+  letter-spacing: -.02em; text-wrap: balance;
+}
+h1 { font-size: var(--fs-display); line-height: 1.05; }
+h2 { font-size: var(--fs-h2); line-height: 1.08; }
+h3 { font-family: var(--sans); font-weight: 600; font-size: var(--fs-h3); line-height: 1.3; }
+.lead { font-size: var(--fs-lead); line-height: 1.56; }
+.small { font-size: var(--fs-small); line-height: 1.5; }
+a { color: inherit; text-underline-offset: .18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+
+:focus-visible { outline: 3px solid var(--ring); outline-offset: 3px; }
+main:focus, [tabindex="-1"]:focus:not(:focus-visible) { outline: none; }
+.on-dark { --ring: var(--amber); }
+.on-light { --ring: var(--focus); }
+
+.sr-only {
+  position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* Layout */
+.wrap { max-width: 1264px; margin-inline: auto; padding-inline: clamp(24px, 5vw, 32px); }
+.grid { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter); }
+.section { padding-block: var(--section); }
+.dark { background: var(--night); color: var(--paper); }
+
+/* Skip link */
+.skip {
+  position: absolute; left: 16px; top: -200px; z-index: 100;
+  background: var(--amber); color: var(--ink); font-weight: 600; font-size: var(--fs-small);
+  padding: 12px 20px; border-radius: 999px; text-decoration: none; min-height: 48px; display: inline-flex; align-items: center;
+  --ring: var(--focus);
+}
+.skip:focus { top: 16px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 12px;
+  min-height: 60px; padding: 0 32px; border-radius: 999px; border: 0;
+  font: 600 20px/1.2 var(--sans); text-decoration: none; cursor: pointer; text-align: center;
+}
+.nav .btn, .nav-link { white-space: nowrap; }
+.btn:hover { text-decoration: none; }
+.btn-amber { background: var(--amber); color: var(--ink); }
+.btn-amber:hover { background: #EDB252; }
+.btn-night { background: var(--night); color: var(--paper); }
+.btn-night:hover { background: var(--night-2); }
+.btn-sm { min-height: 48px; padding: 0 22px; font-size: 18px; }
+.btn svg { flex: none; }
+
+/* Header */
+.site-header {
+  position: sticky; top: 0; z-index: 50; background: var(--night);
+  border-bottom: 1px solid transparent;
+}
+.site-header.is-scrolled { border-bottom-color: var(--line-n); }
+.header-inner { height: var(--header-h); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+.logo { display: inline-flex; align-items: center; min-height: 48px; border-radius: 6px; }
+.logo img { height: 40px; width: auto; }
+.nav { display: flex; align-items: center; gap: 8px; }
+.nav-link {
+  color: var(--paper); text-decoration: none; font-size: 18px; font-weight: 500;
+  min-height: 48px; display: inline-flex; align-items: center; padding: 0 14px; border-radius: 999px;
+}
+.nav-link:hover { text-decoration: underline; }
+.nav .btn { margin-left: 8px; }
+.label-short { display: none; }
+@media (max-width: 767px) {
+  .logo img { height: 32px; }
+  .nav-link { display: none; }
+  .label-long { display: none; }
+  .label-short { display: inline; }
+}
+
+/* Hero */
+.hero { padding-top: var(--section); }
+.hero h1 { grid-column: 1 / span 8; }
+.hero-intro { grid-column: 9 / span 4; align-self: end; display: flex; flex-direction: column; align-items: flex-start; gap: 24px; }
+.hero-intro .lead { color: var(--paper); }
+.note { color: var(--mist); font-size: var(--fs-small); }
+.stage {
+  margin-top: 64px; position: relative;
+  display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: var(--gutter);
+  min-height: 640px;
+}
+.scene {
+  grid-column: 1 / -1; grid-row: 1; position: relative;
+  border-radius: var(--r-l) var(--r-l) 0 0; overflow: hidden; background: var(--teal);
+}
+.scene svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene-tight { display: none; }
+.call-card {
+  grid-column: 7 / -1; grid-row: 1; align-self: center;
+  margin: 40px 40px 40px 0; position: relative; z-index: 1;
+  background: var(--white); color: var(--ink); border-radius: var(--r-m);
+  padding: 28px; box-shadow: 0 48px 96px -24px rgba(3, 22, 24, .6), 0 12px 28px -8px rgba(3, 22, 24, .35);
+}
+.toast {
+  position: absolute; top: -22px; left: -24px;
+  display: inline-flex; align-items: center; gap: 10px;
+  background: var(--white); color: var(--ink); border-radius: 999px;
+  padding: 8px 18px 8px 8px; font-size: 16px; font-weight: 600;
+  box-shadow: 0 16px 32px -12px rgba(3, 22, 24, .45), 0 2px 6px rgba(3, 22, 24, .15);
+}
+.check-circle { width: 28px; height: 28px; border-radius: 50%; background: var(--teal); display: grid; place-items: center; flex: none; }
+.card-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; padding: 8px 0 20px; border-bottom: 1px solid var(--line); }
+.caller { font-weight: 600; font-size: 18px; line-height: 1.3; }
+.number { color: var(--ink-2); font-size: 16px; line-height: 1.4; font-variant-numeric: tabular-nums; }
+.pills { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+.pill { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 3px 12px; font-size: 14px; font-weight: 600; line-height: 1.5; }
+.pill-live { background: var(--amber-100); color: var(--amber-800); }
+.pill-example { background: var(--paper-2); color: var(--ink-2); }
+.dot { width: 8px; height: 8px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 0 rgba(227, 163, 59, .6); }
+.bubbles { display: flex; flex-direction: column; gap: 12px; padding: 20px 0; }
+.bubble { max-width: 88%; padding: 12px 16px 14px; font-size: 17px; line-height: 1.5; }
+.bubble-label { display: block; font-size: 14px; font-weight: 600; color: var(--ink-2); margin-bottom: 2px; }
+.bubble-ai { align-self: flex-start; background: var(--teal-50); border-radius: 16px 16px 16px 4px; }
+.bubble-caller { align-self: flex-end; background: #F4EFE6; border-radius: 16px 16px 4px 16px; }
+.watching { display: flex; align-items: center; gap: 12px; padding: 4px 0 16px; font-size: 16px; font-weight: 500; color: var(--ink-2); }
+.avatars { display: flex; }
+.avatar { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 14px; font-weight: 700; border: 2px solid var(--white); }
+.avatar + .avatar { margin-left: -10px; }
+.avatar-m { background: #2B7A75; color: var(--white); }
+.avatar-s { background: #C58E4B; color: var(--ink); }
+.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.chip {
+  display: flex; align-items: center; justify-content: center; text-align: center; min-height: 48px;
+  border: 1.5px solid var(--teal); color: var(--teal); border-radius: 999px; font-size: 16px; font-weight: 600; line-height: 1.25; padding: 6px 12px;
+  cursor: default; user-select: none;
+}
+.chip-filled { background: var(--teal); color: var(--white); }
+
+/* Section heads */
+.section-head { align-items: end; margin-bottom: 64px; }
+.section-head h2 { grid-column: 1 / span 6; }
+.section-head .lead { grid-column: 8 / span 5; color: var(--ink-2); }
+
+/* How it works */
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 48px var(--gutter); }
+.step { border-top: 1px solid var(--ink); padding-top: 32px; display: flex; flex-direction: column; gap: 16px; }
+.tile { width: 120px; height: 120px; border-radius: var(--r-m); background: var(--paper-2); display: grid; place-items: center; margin-bottom: 8px; }
+.numeral { font-family: var(--serif); font-variation-settings: "SOFT" 60, "WONK" 0; font-weight: 400; font-size: 56px; line-height: 1; color: var(--teal); }
+.step p { color: var(--ink-2); }
+.step-note { border-left: 4px solid var(--amber); background: var(--amber-100); color: var(--ink); padding: 14px 18px; border-radius: 0 var(--r-s) var(--r-s) 0; font-size: var(--fs-small); line-height: 1.5; }
+
+/* Trust */
+.trust { background: var(--paper-2); padding-block: 96px; }
+.trust .grid { align-items: center; }
+.stat { grid-column: 1 / span 6; font-family: var(--serif); font-weight: 300; font-variation-settings: "SOFT" 60, "WONK" 0; color: var(--teal); line-height: .9; letter-spacing: -.04em; font-size: clamp(120px, 12vw, 200px); white-space: nowrap; }
+.stat span { display: block; font-size: .32em; letter-spacing: -.02em; color: var(--night); margin-top: 8px; }
+.trust-copy { grid-column: 8 / span 5; display: flex; flex-direction: column; gap: 24px; }
+.trust-line { font-family: var(--serif); font-weight: 400; font-variation-settings: "SOFT" 60, "WONK" 0; font-size: clamp(26px, .8vw + 21px, 34px); line-height: 1.3; letter-spacing: -.01em; color: var(--ink); text-wrap: pretty; }
+.source { color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+
+/* Join */
+.join .grid { align-items: start; }
+.join-side { grid-column: 1 / span 5; position: sticky; top: 120px; display: flex; flex-direction: column; gap: 24px; }
+.join-side .lead { color: var(--paper); }
+.notif { width: 100%; max-width: 380px; height: auto; margin-top: 8px; }
+.join-main { grid-column: 7 / span 6; }
+.form-card { background: var(--white); color: var(--ink); border-radius: var(--r-l); padding: 48px; }
+.form { display: flex; flex-direction: column; gap: 32px; }
+fieldset { border: 0; min-width: 0; }
+legend, .field-label { font-weight: 600; font-size: 18px; line-height: 1.4; margin-bottom: 12px; padding: 0; color: var(--ink); display: block; }
+.opts { display: grid; gap: 12px; }
+.opts-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.opts-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.opt { position: relative; display: block; cursor: pointer; }
+.opt input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+.opt-box {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center;
+  min-height: 96px; padding: 14px 10px; border: 1.5px solid var(--line); border-radius: var(--r-s);
+  background: var(--white); line-height: 1.2;
+}
+.opts-3 .opt-box { min-height: 72px; font-size: 18px; font-weight: 600; }
+.opt:hover .opt-box { border-color: var(--teal); }
+.opt input:checked + .opt-box { border: 2px solid var(--teal); background: var(--teal-50); box-shadow: inset 0 0 0 1px var(--teal); }
+.opt input:focus-visible + .opt-box { outline: 3px solid var(--ring); outline-offset: 3px; }
+.price { font-family: var(--serif); font-variation-settings: "SOFT" 60, "WONK" 0; font-size: 36px; font-weight: 400; letter-spacing: -.02em; line-height: 1.05; }
+.per { font-size: 15px; color: var(--ink-2); margin-top: 4px; }
+.unsure { font-size: 18px; font-weight: 600; }
+.is-invalid .opt-box { border-color: var(--error); }
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 24px var(--gutter); }
+.input {
+  width: 100%; min-height: 60px; padding: 14px 18px; border: 1.5px solid var(--field); border-radius: var(--r-s);
+  font: 400 20px/1.4 var(--sans); color: var(--ink); background: var(--white);
+}
+.input:focus-visible { border-color: var(--teal); }
+textarea.input { min-height: 140px; resize: vertical; }
+.input[aria-invalid="true"] { border: 2px solid var(--error); }
+.field-error { color: var(--error); font-size: 17px; font-weight: 600; line-height: 1.4; margin-top: 8px; display: flex; gap: 8px; align-items: flex-start; }
+.field-error[hidden] { display: none; }
+.field-error svg { flex: none; margin-top: 3px; }
+.hp { position: absolute; left: -10000px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+.submit { width: 100%; }
+.submit.is-loading { opacity: .75; cursor: progress; }
+.submit:disabled { cursor: progress; }
+.form-note { text-align: center; color: var(--ink-2); font-size: var(--fs-small); margin-top: -16px; }
+.consent { color: var(--ink-2); font-size: 16px; line-height: 1.5; }
+.summary { border: 2px solid var(--error); background: var(--error-bg); color: var(--ink); border-radius: var(--r-s); padding: 20px 24px; }
+.summary h3 { color: var(--error); font-size: 21px; margin-bottom: 8px; }
+.summary ul { list-style: disc; padding-left: 22px; }
+.summary a { color: var(--error); font-weight: 600; font-size: 18px; }
+.banner { border-left: 4px solid var(--error); background: var(--error-bg); color: var(--ink); border-radius: 0 var(--r-s) var(--r-s) 0; padding: 16px 20px; font-size: var(--fs-small); line-height: 1.5; }
+.success { text-align: left; display: flex; flex-direction: column; align-items: flex-start; gap: 20px; }
+.success[hidden], .form[hidden], .summary[hidden], .banner[hidden] { display: none; }
+.tick { width: 64px; height: 64px; border-radius: 50%; background: var(--ok-bg); display: grid; place-items: center; }
+.success h3 { font-family: var(--serif); font-weight: 400; font-variation-settings: "SOFT" 60, "WONK" 0; font-size: 40px; line-height: 1.1; letter-spacing: -.02em; }
+.success p { color: var(--ink-2); }
+.success a { color: var(--teal); font-weight: 600; min-height: 48px; display: inline-flex; align-items: center; }
+.preview-bar { margin-top: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--mist); font-size: 16px; }
+.preview-bar span { margin-right: 4px; }
+.preview-bar button {
+  min-height: 48px; padding: 0 16px; border-radius: 999px; border: 1px solid var(--line-n); background: transparent;
+  color: var(--paper); font: 500 16px/1 var(--sans); cursor: pointer;
+}
+.preview-bar button:hover { background: var(--night-2); border-color: var(--mist); }
+
+/* FAQ */
+.faq-side { grid-column: 1 / span 4; display: flex; flex-direction: column; gap: 24px; align-self: start; }
+.faq-side p { color: var(--ink-2); }
+.faq-side a { color: var(--teal); font-weight: 600; overflow-wrap: anywhere; }
+.faq-list { grid-column: 6 / span 7; border-bottom: 1px solid var(--ink); }
+.faq-list details { border-top: 1px solid var(--ink); }
+.faq-list summary {
+  min-height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 24px;
+  font-size: 21px; font-weight: 600; line-height: 1.35; cursor: pointer; list-style: none; padding: 16px 0;
+}
+.faq-list summary::-webkit-details-marker { display: none; }
+.faq-list summary::marker { content: ""; }
+.pm { width: 40px; height: 40px; border-radius: 50%; border: 1.5px solid var(--teal); flex: none; position: relative; }
+.pm::before, .pm::after { content: ""; position: absolute; left: 50%; top: 50%; width: 14px; height: 2px; background: var(--teal); border-radius: 2px; transform: translate(-50%, -50%); }
+.pm::after { transform: translate(-50%, -50%) rotate(90deg); }
+details[open] .pm::after { transform: translate(-50%, -50%) rotate(0deg); }
+details[open] .pm { background: var(--teal-50); }
+.faq-list .answer { padding: 0 64px 32px 0; color: var(--ink-2); }
+
+/* Footer */
+.site-footer { padding-top: var(--section); padding-bottom: 48px; }
+.closing { grid-column: 1 / span 8; font-family: var(--serif); font-weight: 300; font-variation-settings: "SOFT" 60, "WONK" 0; font-size: clamp(36px, 2.4vw + 22px, 58px); line-height: 1.12; letter-spacing: -.02em; text-wrap: balance; }
+.closing-cta { grid-column: 9 / span 4; align-self: end; justify-self: end; }
+.footer-base { margin-top: 96px; padding-top: 32px; border-top: 1px solid var(--line-n); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; }
+.footer-base .logo img { height: 36px; }
+.footer-nav ul { display: flex; gap: 8px; }
+.footer-nav a { color: var(--paper); text-decoration: none; font-size: 18px; min-height: 48px; display: inline-flex; align-items: center; padding: 0 12px; border-radius: 999px; }
+.footer-nav a:hover { text-decoration: underline; }
+.copy { color: var(--mist); font-size: 16px; }
+
+/* Grid overlay */
+.grid-toggle {
+  position: fixed; right: 16px; bottom: 16px; z-index: 90; min-height: 48px; padding: 0 18px; border-radius: 999px;
+  border: 1px solid var(--line-n); background: var(--ink); color: var(--paper); font: 600 15px/1 var(--sans); cursor: pointer;
+  box-shadow: 0 8px 20px -8px rgba(0, 0, 0, .5); --ring: var(--amber);
+}
+.grid-overlay { position: fixed; inset: 0; z-index: 80; pointer-events: none; }
+.grid-overlay[hidden] { display: none; }
+.grid-overlay .wrap, .grid-overlay .grid { height: 100%; }
+.grid-overlay .grid div { background: rgba(255, 0, 0, .12); border-inline: 1px solid rgba(255, 0, 0, .22); }
+
+/* Tablet */
+@media (max-width: 1100px) {
+  .hero h1 { grid-column: 1 / -1; }
+  .hero-intro { grid-column: 1 / span 8; margin-top: 40px; }
+  .call-card { grid-column: 6 / -1; margin: 32px 32px 32px 0; }
+  .section-head h2 { grid-column: 1 / span 7; }
+  .section-head .lead { grid-column: 8 / span 5; }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .stat { grid-column: 1 / span 6; font-size: clamp(96px, 12vw, 140px); }
+  .trust-copy { grid-column: 7 / span 6; }
+  .join-side { grid-column: 1 / span 5; }
+  .join-main { grid-column: 6 / span 7; }
+  .form-card { padding: 40px; }
+  .opts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .faq-side { grid-column: 1 / span 4; }
+  .faq-list { grid-column: 5 / span 8; }
+  .closing { grid-column: 1 / span 9; }
+  .closing-cta { grid-column: 1 / -1; justify-self: start; margin-top: 40px; }
+}
+/* Narrow tablet: stack the card under the scene */
+@media (max-width: 900px) {
+  .header-inner { gap: 16px; }
+  .logo img { height: 36px; }
+  .nav { gap: 4px; }
+  .nav-link { padding: 0 10px; font-size: 17px; }
+  .nav .btn-sm { padding: 0 18px; font-size: 17px; margin-left: 4px; }
+  .stat { font-size: clamp(120px, 20vw, 168px); }
+  .stage { min-height: 0; }
+  .scene { height: 480px; }
+  .call-card { grid-column: 2 / -2; grid-row: 2; margin: -96px 0 48px; }
+  .section-head h2, .section-head .lead { grid-column: 1 / -1; }
+  .section-head .lead { margin-top: 24px; }
+  .stat, .trust-copy { grid-column: 1 / -1; }
+  .trust-copy { margin-top: 40px; }
+  .join-side { grid-column: 1 / -1; position: static; margin-bottom: 48px; }
+  .join-main { grid-column: 1 / -1; }
+  .faq-side, .faq-list { grid-column: 1 / -1; }
+  .faq-side { margin-bottom: 48px; }
+  .closing { grid-column: 1 / -1; }
+}
+/* Phone */
+@media (max-width: 767px) {
+  .hero-intro { grid-column: 1 / -1; margin-top: 32px; }
+  .btn { padding: 0 24px; }
+  .btn-sm { padding: 0 18px; font-size: 17px; }
+  .stage { margin-top: 48px; }
+  .scene { height: 340px; }
+  .scene-wide { display: none; }
+  .scene-tight { display: block; }
+  .call-card { grid-column: 1 / -1; margin: -72px 0 48px; padding: 36px 20px 20px; }
+  .toast { left: 12px; top: -22px; }
+  .card-head { flex-direction: column; gap: 10px; }
+  .pills { justify-content: flex-start; }
+  .bubble { max-width: 94%; }
+  .chips { grid-template-columns: 1fr; }
+  .section-head { margin-bottom: 48px; }
+  .steps { grid-template-columns: 1fr; }
+  .trust { padding-block: 80px; }
+  .stat { font-size: clamp(88px, 28vw, 120px); }
+  .form-card { padding: 28px 20px; border-radius: var(--r-m); }
+  .opts-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .opts-3 { grid-template-columns: 1fr; }
+  .two { grid-template-columns: 1fr; }
+  .faq-list summary { font-size: 20px; }
+  .faq-list .answer { padding-right: 0; }
+  .closing-cta { width: 100%; }
+  .footer-base { margin-top: 64px; flex-direction: column; align-items: flex-start; }
+  .footer-base .logo img { height: 32px; }
+  .footer-nav ul { margin-left: -12px; }
+  .grid-overlay .grid div:nth-child(n+5) { display: none; }
+}
+
+/* Motion: only when the user allows it */
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+  .btn, .nav-link, .opt-box, .preview-bar button, .site-header { transition: background-color .2s ease, border-color .2s ease, box-shadow .2s ease; }
+  .pm, .pm::after { transition: transform .25s ease, background-color .2s ease; }
+  .bubble { animation: rise .6s cubic-bezier(.2, .7, .2, 1) both; }
+  .bubble:nth-child(2) { animation-delay: .5s; }
+  .bubble:nth-child(3) { animation-delay: 1s; }
+  .dot { animation: pulse 1.6s ease-out infinite; }
+  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(227, 163, 59, .6); } 80%, 100% { box-shadow: 0 0 0 8px rgba(227, 163, 59, 0); } }
+}
+</style>
+</head>
+<body id="top">
+<a class="skip" href="#main">Skip to main content</a>
+
+<!-- Living-room illustration, defined once and rendered twice (wide crop + phone crop) -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+  <defs>
+    <linearGradient id="g-wall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0D5358"/><stop offset="1" stop-color="#0F5C61"/>
+    </linearGradient>
+    <radialGradient id="g-glow" cx="190" cy="215" r="360" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#E3A33B" stop-opacity=".55"/>
+      <stop offset=".45" stop-color="#E3A33B" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#E3A33B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#2C4F7C"/><stop offset=".45" stop-color="#B9708A"/><stop offset=".75" stop-color="#EE9A5A"/><stop offset="1" stop-color="#F6C77E"/>
+    </linearGradient>
+    <linearGradient id="g-cone" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#F7D28E" stop-opacity=".42"/><stop offset="1" stop-color="#F7D28E" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="g-floor" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B3F2B"/><stop offset="1" stop-color="#3F2C1F"/>
+    </linearGradient>
+    <radialGradient id="g-phone" cx="453" cy="440" r="70" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FBEBCB" stop-opacity=".75"/><stop offset="1" stop-color="#FBEBCB" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="c-window"><rect x="24" y="124" width="122" height="232"/></clipPath>
+    <symbol id="room" viewBox="0 0 1440 640">
+      <!-- wall + lamp glow -->
+      <rect width="1440" height="640" fill="url(#g-wall)"/>
+      <rect width="1440" height="640" fill="url(#g-glow)"/>
+      <!-- floor + baseboard -->
+      <rect y="520" width="1440" height="120" fill="url(#g-floor)"/>
+      <rect y="512" width="1440" height="10" fill="#0A3F42"/>
+      <!-- window with sunset and hills -->
+      <rect x="16" y="116" width="138" height="248" rx="4" fill="#EEE5D5"/>
+      <g clip-path="url(#c-window)">
+        <rect x="24" y="124" width="122" height="232" fill="url(#g-sky)"/>
+        <circle cx="96" cy="300" r="22" fill="#FBEBCB" opacity=".9"/>
+        <path d="M24 310 Q60 280 95 302 T146 296 V356 H24Z" fill="#2B5C52"/>
+        <path d="M24 330 Q70 312 110 330 T146 326 V356 H24Z" fill="#1F4A45"/>
+      </g>
+      <rect x="82" y="124" width="6" height="232" fill="#EEE5D5"/>
+      <rect x="24" y="236" width="122" height="6" fill="#EEE5D5"/>
+      <rect x="10" y="362" width="150" height="10" rx="3" fill="#D9CFBE"/>
+      <!-- curtain rod + ochre curtain -->
+      <rect x="2" y="98" width="196" height="6" rx="3" fill="#3A2A1E"/>
+      <path d="M140 102 H184 Q190 260 178 420 Q164 428 148 420 Q144 260 140 102Z" fill="#C58E4B"/>
+      <path d="M156 110 Q160 260 156 418 M168 110 Q174 260 168 420" stroke="#A9733A" stroke-width="3" fill="none"/>
+      <!-- picture frames -->
+      <rect x="246" y="168" width="62" height="74" rx="3" fill="#C58E4B"/>
+      <rect x="254" y="176" width="46" height="58" fill="#EEE5D5"/>
+      <path d="M256 228 L270 206 L280 218 L288 208 L298 228Z" fill="#2B7A75"/>
+      <circle cx="288" cy="192" r="6" fill="#E3A33B"/>
+      <rect x="322" y="188" width="48" height="56" rx="3" fill="#EEE5D5"/>
+      <rect x="328" y="194" width="36" height="44" fill="#DDEFEE"/>
+      <circle cx="346" cy="210" r="8" fill="#C58E4B"/>
+      <path d="M332 238 Q346 218 360 238Z" fill="#0F5C61"/>
+      <!-- bookshelf -->
+      <rect x="640" y="170" width="280" height="422" rx="4" fill="#4E3626"/>
+      <rect x="652" y="182" width="256" height="400" fill="#3A281C"/>
+      <g fill="#4E3626"><rect x="652" y="276" width="256" height="8"/><rect x="652" y="376" width="256" height="8"/><rect x="652" y="476" width="256" height="8"/></g>
+      <g>
+        <rect x="664" y="212" width="16" height="64" fill="#C58E4B"/><rect x="682" y="220" width="12" height="56" fill="#EEE5D5"/><rect x="696" y="206" width="18" height="70" fill="#2B7A75"/><rect x="716" y="222" width="14" height="54" fill="#A3241C" opacity=".8"/>
+        <rect x="780" y="236" width="50" height="40" rx="4" fill="#DDEFEE" opacity=".7"/>
+        <rect x="664" y="318" width="20" height="58" fill="#E3A33B"/><rect x="686" y="312" width="14" height="64" fill="#0F5C61"/><rect x="702" y="324" width="16" height="52" fill="#EEE5D5"/><rect x="760" y="344" width="68" height="14" fill="#C58E4B"/><rect x="764" y="330" width="60" height="14" fill="#2B7A75"/>
+        <rect x="664" y="420" width="70" height="56" rx="6" fill="#5B3F2B"/><rect x="820" y="410" width="14" height="66" fill="#EEE5D5"/><rect x="836" y="418" width="18" height="58" fill="#C58E4B"/><rect x="856" y="404" width="14" height="72" fill="#2B7A75"/>
+      </g>
+      <!-- rug -->
+      <ellipse cx="330" cy="604" rx="250" ry="28" fill="#0B3D40"/>
+      <ellipse cx="330" cy="604" rx="216" ry="20" fill="none" stroke="#C58E4B" stroke-width="3" opacity=".7"/>
+      <!-- plant -->
+      <g>
+        <path d="M520 470 Q490 420 500 380 Q526 420 528 470Z" fill="#3E7A5A"/>
+        <path d="M530 470 Q540 400 576 372 Q570 430 538 472Z" fill="#2F6A4C"/>
+        <path d="M524 472 Q500 440 474 432 Q488 470 520 480Z" fill="#2F6A4C"/>
+        <path d="M534 474 Q560 448 590 446 Q574 478 538 482Z" fill="#3E7A5A"/>
+        <path d="M506 478 H560 L552 590 H514Z" fill="#B5653B"/>
+        <rect x="502" y="474" width="62" height="12" rx="3" fill="#9C5530"/>
+      </g>
+      <!-- floor lamp + light cone -->
+      <path d="M158 212 H222 L300 520 H80Z" fill="url(#g-cone)"/>
+      <rect x="187" y="212" width="6" height="380" fill="#2A211A"/>
+      <ellipse cx="190" cy="594" rx="30" ry="7" fill="#2A211A"/>
+      <path d="M156 214 H224 L208 160 H172Z" fill="#F4D9A6"/>
+      <path d="M156 214 H224 L222 208 H158Z" fill="#E3A33B"/>
+      <!-- armchair -->
+      <g>
+        <rect x="228" y="322" width="184" height="190" rx="34" fill="#EFE4D0"/>
+        <rect x="238" y="452" width="164" height="62" rx="16" fill="#E6D8BF"/>
+        <rect x="206" y="404" width="44" height="130" rx="20" fill="#E6D8BF"/>
+        <rect x="390" y="404" width="44" height="130" rx="20" fill="#E6D8BF"/>
+        <rect x="230" y="530" width="10" height="56" rx="3" fill="#5B3F2B"/>
+        <rect x="400" y="530" width="10" height="56" rx="3" fill="#5B3F2B"/>
+      </g>
+      <!-- Mom: grey bun, glasses, teal cardigan, reading -->
+      <g>
+        <!-- legs -->
+        <rect x="290" y="452" width="96" height="34" rx="16" fill="#3A4744"/>
+        <rect x="352" y="470" width="30" height="108" rx="12" fill="#3A4744"/>
+        <rect x="320" y="470" width="30" height="108" rx="12" fill="#344140"/>
+        <path d="M316 572 H354 Q360 588 346 590 H314Z" fill="#17211F"/>
+        <path d="M348 572 H386 Q392 588 378 590 H346Z" fill="#17211F"/>
+        <!-- body / cardigan -->
+        <path d="M282 384 Q284 362 318 360 Q352 362 354 384 L360 462 H276Z" fill="#2B7A75"/>
+        <path d="M306 362 L318 392 L330 362Z" fill="#F6F1E8"/>
+        <path d="M318 392 V462" stroke="#21625E" stroke-width="2"/>
+        <!-- neck + head -->
+        <rect x="311" y="346" width="14" height="18" rx="5" fill="#D9A27D"/>
+        <circle cx="318" cy="332" r="24" fill="#E5B48F"/>
+        <!-- hair + bun -->
+        <path d="M293 330 Q292 302 318 302 Q344 302 343 330 Q338 314 318 314 Q300 314 293 330Z" fill="#C9C6C0"/>
+        <circle cx="318" cy="298" r="13" fill="#C9C6C0"/>
+        <path d="M308 296 Q318 290 328 296" stroke="#A9A6A0" stroke-width="2" fill="none"/>
+        <!-- glasses -->
+        <circle cx="309" cy="334" r="7" fill="none" stroke="#17211F" stroke-width="2"/>
+        <circle cx="327" cy="334" r="7" fill="none" stroke="#17211F" stroke-width="2"/>
+        <path d="M316 334 H320" stroke="#17211F" stroke-width="2"/>
+        <path d="M311 346 Q318 350 325 346" stroke="#9C5C3E" stroke-width="2" fill="none" stroke-linecap="round"/>
+        <!-- arms + book -->
+        <path d="M286 392 Q276 430 300 438 L324 430" stroke="#2B7A75" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M350 392 Q362 430 340 438 L320 430" stroke="#2B7A75" stroke-width="16" fill="none" stroke-linecap="round"/>
+        <path d="M290 404 L318 414 L346 404 L346 438 L318 446 L290 438Z" fill="#7A4E06"/>
+        <path d="M293 406 L318 415 V442 L293 434Z" fill="#FBEBCB"/>
+        <path d="M343 406 L318 415 V442 L343 434Z" fill="#F6F1E8"/>
+        <circle cx="304" cy="432" r="7" fill="#E5B48F"/>
+        <circle cx="332" cy="432" r="7" fill="#E5B48F"/>
+      </g>
+      <!-- side table, glowing phone, steaming mug -->
+      <g>
+        <circle cx="453" cy="440" r="70" fill="url(#g-phone)"/>
+        <rect x="420" y="468" width="84" height="10" rx="3" fill="#6B4A33"/>
+        <rect x="430" y="478" width="7" height="112" fill="#5B3F2B"/>
+        <rect x="487" y="478" width="7" height="112" fill="#5B3F2B"/>
+        <rect x="432" y="540" width="60" height="5" fill="#5B3F2B"/>
+        <rect x="440" y="418" width="27" height="50" rx="5" fill="#17211F"/>
+        <rect x="443" y="423" width="21" height="40" rx="3" fill="#FBEBCB"/>
+        <rect x="446" y="430" width="15" height="8" rx="2" fill="#E3A33B"/>
+        <path d="M441 402 Q453 392 466 402" stroke="#E3A33B" stroke-width="3" fill="none" stroke-linecap="round"/>
+        <path d="M434 392 Q453 376 473 392" stroke="#E3A33B" stroke-width="3" fill="none" stroke-linecap="round" opacity=".7"/>
+        <path d="M427 382 Q453 360 480 382" stroke="#E3A33B" stroke-width="3" fill="none" stroke-linecap="round" opacity=".4"/>
+        <rect x="474" y="446" width="20" height="22" rx="4" fill="#F6F1E8"/>
+        <path d="M494 451 Q503 453 500 461 Q498 465 494 464" stroke="#F6F1E8" stroke-width="3" fill="none"/>
+        <path d="M480 440 Q476 432 481 425 Q486 418 481 410 M488 440 Q484 432 489 425 Q494 418 489 412" stroke="#F6F1E8" stroke-width="2" fill="none" opacity=".55" stroke-linecap="round"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<header class="site-header on-dark" id="site-header">
+  <div class="wrap header-inner">
+    <a class="logo" href="#top"><img src="logo-reversed.svg" alt="Guardian Line home" width="175" height="40"></a>
+    <nav class="nav" aria-label="Main">
+      <a class="nav-link" href="#how">How it works</a>
+      <a class="nav-link" href="#faq">Questions</a>
+      <a class="btn btn-amber btn-sm" href="#join"><span class="label-long">Join the founding list</span><span class="label-short">Join the list</span></a>
+    </nav>
+  </div>
+</header>
+
+<main id="main" tabindex="-1">
+
+  <!-- 3. Hero -->
+  <section class="hero dark on-dark" id="hero" aria-labelledby="hero-title" data-section="hero">
+    <div class="wrap">
+      <div class="grid">
+        <h1 id="hero-title">Every unknown call to your parent, screened while you watch.</h1>
+        <div class="hero-intro">
+          <p class="lead">Your parent gets a private number. People they know ring straight through. Everyone else talks to our AI assistant first, while you watch the conversation live and can step in at any moment.</p>
+          <a class="btn btn-amber" href="#join">Join the founding list
+            <svg width="20" height="20" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3v13M4 10.5l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <p class="note">No card needed. Nothing is charged today.</p>
+        </div>
+      </div>
+
+      <div class="stage">
+        <div class="scene" aria-hidden="true">
+          <svg class="scene-wide" viewBox="0 0 1440 640" preserveAspectRatio="xMinYMid slice" focusable="false"><use href="#room" width="1440" height="640"/></svg>
+          <svg class="scene-tight" viewBox="168 260 340 340" preserveAspectRatio="xMidYMid slice" focusable="false"><use href="#room" width="1440" height="640"/></svg>
+        </div>
+
+        <figure class="call-card on-light" aria-labelledby="card-cap">
+          <figcaption class="sr-only" id="card-cap">Example of a screened call</figcaption>
+          <div class="toast">
+            <span class="check-circle" aria-hidden="true"><svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 7.4l2.6 2.6L11 4.4" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            Sarah is watching live
+          </div>
+          <div class="card-head">
+            <div>
+              <p class="caller">Unknown caller</p>
+              <p class="number">(202) 555-0147</p>
+            </div>
+            <div class="pills">
+              <span class="pill pill-live"><span class="dot" aria-hidden="true"></span>Live</span>
+              <span class="pill pill-example">Example</span>
+            </div>
+          </div>
+          <div class="bubbles">
+            <div class="bubble bubble-ai"><span class="bubble-label">Guardian Line assistant</span>Hi, I'm an AI assistant answering for Margaret. Who's calling, and what is it about?</div>
+            <div class="bubble bubble-caller"><span class="bubble-label">Caller</span>This is Medicare billing. Her card is suspended. I need her Social Security number to fix it.</div>
+            <div class="bubble bubble-ai"><span class="bubble-label">Guardian Line assistant</span>Thank you. I'll pass this to her family, who will call Medicare back on the official number.</div>
+          </div>
+          <div class="watching">
+            <span class="avatars" aria-hidden="true"><span class="avatar avatar-m">M</span><span class="avatar avatar-s">S</span></span>
+            <span>Watching now: Mom, Sarah</span>
+          </div>
+          <ul class="chips">
+            <li><span class="chip chip-filled">Pick up</span></li>
+            <li><span class="chip">Ask for safe word</span></li>
+            <li><span class="chip">Take a message</span></li>
+            <li><span class="chip">End and block</span></li>
+          </ul>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. How it works -->
+  <section class="section" id="how" aria-labelledby="how-title" data-section="how">
+    <div class="wrap">
+      <div class="grid section-head">
+        <h2 id="how-title">How Guardian Line works</h2>
+        <p class="lead">Four quiet steps between a stranger and your parent. Nothing changes for the people they already know.</p>
+      </div>
+      <ol class="steps" role="list">
+        <li class="step">
+          <div class="tile" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 64 64" focusable="false"><rect x="18" y="6" width="28" height="52" rx="6" fill="#0F5C61"/><rect x="22" y="12" width="20" height="36" rx="2" fill="#DDEFEE"/><circle cx="32" cy="53" r="2.5" fill="#DDEFEE"/><path d="M26 29l4 4 8-8" fill="none" stroke="#E3A33B" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </div>
+          <span class="numeral" aria-hidden="true">1</span>
+          <h3>Your parent gets a Guardian Line number.</h3>
+          <p>People on their allowlist ring straight through, like normal.</p>
+        </li>
+        <li class="step">
+          <div class="tile" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 64 64" focusable="false"><path d="M8 14a6 6 0 0 1 6-6h36a6 6 0 0 1 6 6v24a6 6 0 0 1-6 6H26l-12 10V44h0a6 6 0 0 1-6-6Z" fill="#0F5C61"/><circle cx="22" cy="26" r="3.5" fill="#E3A33B"/><circle cx="32" cy="26" r="3.5" fill="#E3A33B"/><circle cx="42" cy="26" r="3.5" fill="#E3A33B"/></svg>
+          </div>
+          <span class="numeral" aria-hidden="true">2</span>
+          <h3>Unknown callers meet our AI assistant.</h3>
+          <p>It asks who's calling and why. Your parent never has to talk to a stranger first.</p>
+          <p class="step-note">The assistant always says it's an AI, never pretends to be a person.</p>
+        </li>
+        <li class="step">
+          <div class="tile" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 64 64" focusable="false"><path d="M32 8a16 16 0 0 0-16 16v12l-6 8h44l-6-8V24A16 16 0 0 0 32 8Z" fill="#0F5C61"/><path d="M25 48a7 7 0 0 0 14 0Z" fill="#E3A33B"/><circle cx="48" cy="14" r="6" fill="#E3A33B"/></svg>
+          </div>
+          <span class="numeral" aria-hidden="true">3</span>
+          <h3>You're notified instantly.</h3>
+          <p>The moment screening starts, you and your family can open the call and watch the live transcript.</p>
+        </li>
+        <li class="step">
+          <div class="tile" aria-hidden="true">
+            <svg width="64" height="64" viewBox="0 0 64 64" focusable="false"><path d="M14 10c3-2 7-2 9 1l5 8c1.6 2.6 1 5.6-1.4 7.4l-3 2.2c2.6 5.6 6.6 9.8 12.4 12.6l2.2-3c1.8-2.4 4.8-3 7.4-1.4l8 5c3 2 3 6 1 9l-3 3.6C48 58 41 58 33 53 23 47 15 39 10 29 6 21 6 15 10 12Z" fill="#0F5C61"/><path d="M40 8a16 16 0 0 1 16 16M40 16a8 8 0 0 1 8 8" fill="none" stroke="#E3A33B" stroke-width="3.5" stroke-linecap="round"/></svg>
+          </div>
+          <span class="numeral" aria-hidden="true">4</span>
+          <h3>Jump in any second.</h3>
+          <p>Pick up the call yourself, and everyone sees who did. Or tell the AI assistant what to do: ask for the family safe word, take a message, or block the caller.</p>
+        </li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 5. Trust -->
+  <section class="trust" id="trust" aria-labelledby="trust-title" data-section="trust">
+    <div class="wrap grid">
+      <p class="stat" aria-hidden="true">$7.7<span>billion</span></p>
+      <div class="trust-copy">
+        <h2 class="sr-only" id="trust-title">Why we're building this</h2>
+        <p class="trust-line">Americans aged 60 and over reported losing $7.7 billion to fraud in 2025, up 59% in a single year.</p>
+        <p class="source">Source: <a href="https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf">FBI Internet Crime Complaint Center, 2025 Internet Crime Report</a>. Only reported losses are counted; many families never report.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Join -->
+  <section class="section dark on-dark join" id="join" aria-labelledby="join-title" data-section="join">
+    <div class="wrap grid">
+      <div class="join-side">
+        <h2 id="join-title">Founding families are helping us build this.</h2>
+        <p class="lead">There's no charge today. Picking a price helps us build the plan that's actually worth paying for.</p>
+        <svg class="notif" viewBox="0 0 360 300" role="img" aria-label="Example phone notification: Guardian Line is screening a call to Mom. Tap to watch live.">
+          <defs>
+            <linearGradient id="g-screen" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0F5C61"/><stop offset="1" stop-color="#0B3D40"/></linearGradient>
+            <clipPath id="c-phone"><rect x="0" y="0" width="360" height="300"/></clipPath>
+          </defs>
+          <g clip-path="url(#c-phone)">
+            <rect x="20" y="0" width="320" height="360" rx="44" fill="#0E4649" stroke="rgba(246,241,232,.25)" stroke-width="2"/>
+            <rect x="32" y="12" width="296" height="340" rx="34" fill="url(#g-screen)"/>
+            <rect x="140" y="24" width="80" height="20" rx="10" fill="#0B3D40"/>
+            <rect x="40" y="68" width="280" height="196" rx="20" fill="#F6F1E8"/>
+            <rect x="56" y="84" width="30" height="30" rx="8" fill="#E3A33B"/>
+            <path d="M64 99l5 5 9-10" fill="none" stroke="#0B3D40" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="98" y="97" font-family="Instrument Sans, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211F">Screening a call to Mom</text>
+            <text x="304" y="97" text-anchor="end" font-family="Instrument Sans, system-ui, sans-serif" font-size="12" fill="#3A4744">now</text>
+            <text x="98" y="118" font-family="Instrument Sans, system-ui, sans-serif" font-size="12.5" fill="#3A4744">Unknown caller · Tap to watch live</text>
+            <rect x="56" y="196" width="118" height="44" rx="22" fill="#E3A33B"/>
+            <text x="115" y="223" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif" font-size="15" font-weight="600" fill="#17211F">Watch live</text>
+            <rect x="186" y="196" width="118" height="44" rx="22" fill="none" stroke="#0F5C61" stroke-width="1.5"/>
+            <text x="245" y="223" text-anchor="middle" font-family="Instrument Sans, system-ui, sans-serif" font-size="15" font-weight="600" fill="#0F5C61">Pick up</text>
+            <rect x="56" y="140" width="248" height="10" rx="5" fill="#DDEFEE"/>
+            <rect x="56" y="160" width="180" height="10" rx="5" fill="#DDEFEE"/>
+          </g>
+        </svg>
+        <p class="note">Example notification. The app is not built yet.</p>
+      </div>
+
+      <div class="join-main">
+        <div class="form-card on-light">
+          <form class="form" id="join-form" novalidate>
+            <div class="summary" id="error-summary" role="alert" tabindex="-1" aria-labelledby="error-summary-title" hidden>
+              <h3 id="error-summary-title">Please fix 1 thing</h3>
+              <ul id="error-list"></ul>
+            </div>
+            <div class="banner" id="net-error" role="alert" tabindex="-1" hidden>We couldn't save that. Please try again, or email us at <a href="mailto:hello@guardianline.example">hello@guardianline.example</a>. What you typed is still here.</div>
+
+            <fieldset id="price-group" aria-describedby="price-error">
+              <legend>What would you pay a month?</legend>
+              <div class="opts opts-4">
+                <label class="opt"><input type="radio" name="price" value="8" id="price-8"><span class="opt-box"><span class="price">$8</span><span class="per">a month</span></span></label>
+                <label class="opt"><input type="radio" name="price" value="12" id="price-12"><span class="opt-box"><span class="price">$12</span><span class="per">a month</span></span></label>
+                <label class="opt"><input type="radio" name="price" value="20" id="price-20"><span class="opt-box"><span class="price">$20</span><span class="per">a month</span></span></label>
+                <label class="opt"><input type="radio" name="price" value="not_sure" id="price-unsure"><span class="opt-box"><span class="unsure">Not sure yet</span></span></label>
+              </div>
+              <p class="field-error" id="price-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#A3241C"/><path d="M8 4v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#fff"/></svg><span>Choose a price, or pick "Not sure yet"</span></p>
+            </fieldset>
+
+            <div class="two">
+              <div>
+                <label class="field-label" for="email">Email</label>
+                <input class="input" type="email" id="email" name="email" autocomplete="email" inputmode="email" maxlength="254" spellcheck="false" aria-describedby="email-error">
+                <p class="field-error" id="email-error" hidden><svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7.5" fill="#A3241C"/><path d="M8 4v5" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/><circle cx="8" cy="11.6" r="1" fill="#fff"/></svg><span>Enter an email like name@example.com</span></p>
+              </div>
+              <div>
+                <label class="field-label" for="first-name">First name (optional)</label>
+                <input class="input" type="text" id="first-name" name="first_name" autocomplete="given-name" maxlength="80">
+              </div>
+            </div>
+
+            <fieldset>
+              <legend>Who would you set this up for?</legend>
+              <div class="opts opts-3">
+                <label class="opt"><input type="radio" name="who" value="parent"><span class="opt-box">My mom or dad</span></label>
+                <label class="opt"><input type="radio" name="who" value="relative"><span class="opt-box">Another relative</span></label>
+                <label class="opt"><input type="radio" name="who" value="caregiver"><span class="opt-box">I'm a caregiver</span></label>
+              </div>
+            </fieldset>
+
+            <div>
+              <label class="field-label" for="worry">What worries you most about their calls? (optional)</label>
+              <textarea class="input" id="worry" name="worry" rows="4" maxlength="2000"></textarea>
+            </div>
+
+            <div class="hp" aria-hidden="true">
+              <label for="company">Company</label>
+              <input type="text" id="company" name="company" tabindex="-1" autocomplete="off">
+            </div>
+
+            <button class="btn btn-night submit" type="submit" id="submit-btn"><span id="submit-label">Join the founding list</span></button>
+            <p class="form-note">No card needed. Nothing is charged today.</p>
+            <p class="consent">We'll only email you about Guardian Line's launch, at most twice a month, and you can leave any time. Read our <a href="#privacy">privacy note</a>.</p>
+          </form>
+
+          <div class="success" id="success" hidden>
+            <span class="tick" aria-hidden="true"><svg width="30" height="30" viewBox="0 0 30 30"><path d="M7 15.5l5.5 5.5L23.5 9" fill="none" stroke="#1D6B3A" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <h3 id="success-title" tabindex="-1">You're on the list</h3>
+            <p>We'll email you before founding families get early access, and ask a few questions about your parent's phone.</p>
+            <a href="#join" id="share-link">Share with a sibling</a>
+          </div>
+        </div>
+
+        <div class="preview-bar" role="group" aria-label="Preview states">
+          <span>Preview states:</span>
+          <button type="button" data-preview="error">Error</button>
+          <button type="button" data-preview="sending">Sending</button>
+          <button type="button" data-preview="network">Network failure</button>
+          <button type="button" data-preview="success">Success</button>
+          <button type="button" data-preview="reset">Reset</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. FAQ -->
+  <section class="section" id="faq" aria-labelledby="faq-title" data-section="faq">
+    <div class="wrap grid">
+      <div class="faq-side">
+        <h2 id="faq-title">Questions families ask</h2>
+        <p>Still unsure? Write to us at <a href="mailto:hello@guardianline.example">hello@guardianline.example</a> and a person on the team will reply.</p>
+      </div>
+      <div class="faq-list">
+        <details><summary>Is this for landlines?<span class="pm" aria-hidden="true"></span></summary><p class="answer">No. Guardian Line works through our app on a smartphone. It is not available for landlines in this early version.</p></details>
+        <details><summary>Does my parent need a new phone or number?<span class="pm" aria-hidden="true"></span></summary><p class="answer">No new phone. They either use the Guardian Line number we give them, or forward their existing number to it; both work from their current phone.</p></details>
+        <details><summary>Will the AI replace me?<span class="pm" aria-hidden="true"></span></summary><p class="answer">No. It buys you time and information. You or your family can join or take over any call instantly.</p></details>
+        <details><summary>What if a real doctor or pharmacy calls?<span class="pm" aria-hidden="true"></span></summary><p class="answer">They reach the same AI assistant as any unknown number, say who they are and why they're calling, and your family sees that on the live transcript and can let them through or call back.</p></details>
+        <details><summary>Does picking a price charge me?<span class="pm" aria-hidden="true"></span></summary><p class="answer">No. We're building the founding list before launch; nothing is billed today.</p></details>
+        <details><summary>Is my parent's privacy protected?<span class="pm" aria-hidden="true"></span></summary><p class="answer">The assistant always identifies itself as an AI. Only the family you choose sees the transcript.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- 8. Footer -->
+<footer class="site-footer dark on-dark" id="privacy" data-section="footer">
+  <div class="wrap">
+    <div class="grid">
+      <p class="closing">No credit card. No commitment. Just tell us if this is something your family needs.</p>
+      <a class="btn btn-amber closing-cta" href="#join">Join the founding list</a>
+    </div>
+    <div class="footer-base">
+      <a class="logo" href="#top"><img src="logo-reversed.svg" alt="Guardian Line home" width="158" height="36"></a>
+      <nav class="footer-nav" aria-label="Footer">
+        <ul>
+          <li><a href="#privacy">Privacy</a></li>
+          <li><a href="#faq">Contact</a></li>
+        </ul>
+      </nav>
+      <p class="copy">© 2026 Guardian Line</p>
+    </div>
+  </div>
+</footer>
+
+<!-- 9. Grid overlay toggle (design review) -->
+<button class="grid-toggle" type="button" id="grid-toggle" aria-pressed="false">Show grid</button>
+<div class="grid-overlay" id="grid-overlay" hidden aria-hidden="true">
+  <div class="wrap"><div class="grid"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div></div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ==================================================================
+   * CONFIG: fill these in before you deploy. See README.md.
+   * ------------------------------------------------------------------
+   * SUPABASE_URL       Project Settings > API > Project URL
+   * SUPABASE_ANON_KEY  The public "anon" / "publishable" key ONLY.
+   *                    NEVER paste the service_role / secret key here:
+   *                    this file is public. The page refuses to use one.
+   * GA_MEASUREMENT_ID  GA4 > Admin > Data streams > Measurement ID
+   *
+   * While a value is still a placeholder:
+   *   - GA is not loaded at all.
+   *   - Signups are NOT saved. On localhost the form shows success
+   *     (demo mode, with a console warning); on any other host it
+   *     shows the network-failure banner so nothing is silently lost.
+   * ================================================================== */
+  var CONFIG = {
+    SUPABASE_URL: 'https://YOUR-PROJECT-REF.supabase.co',
+    SUPABASE_ANON_KEY: 'YOUR-SUPABASE-ANON-KEY',
+    GA_MEASUREMENT_ID: 'G-XXXXXXXXXX'
+  };
+  var TABLE = 'founding_signups';
+  var MIN_LOADING_MS = 900;
+
+  var isLocal = /^(localhost|127\.0\.0\.1|\[::1\]|)$/.test(location.hostname) || location.protocol === 'file:';
+  var supabaseConfigured = !/YOUR-/.test(CONFIG.SUPABASE_URL + CONFIG.SUPABASE_ANON_KEY) && /^https:\/\//.test(CONFIG.SUPABASE_URL);
+  var gaConfigured = /^G-[A-Z0-9]+$/.test(CONFIG.GA_MEASUREMENT_ID) && !/^G-X+$/.test(CONFIG.GA_MEASUREMENT_ID);
+
+  /* ---------- Analytics (GA4). Never send PII: no email, names or free text. ---------- */
+  function track(name, params) {
+    if (!gaConfigured || typeof window.gtag !== 'function') return;
+    window.gtag('event', name, params || {});
+  }
+  if (gaConfigured) {
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag('js', new Date());
+    window.gtag('config', CONFIG.GA_MEASUREMENT_ID, {
+      // Strip query string and hash so nothing a visitor typed into a URL reaches GA.
+      page_location: location.origin + location.pathname,
+      allow_google_signals: false,
+      allow_ad_personalization_signals: false
+    });
+    var ga = document.createElement('script');
+    ga.async = true;
+    ga.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(CONFIG.GA_MEASUREMENT_ID);
+    document.head.appendChild(ga);
+  }
+  function labelOf(el) {
+    var l = el.getAttribute('data-ga-label') || el.getAttribute('aria-label') || el.textContent || '';
+    return l.replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+
+  // Clicks on links, buttons and chips (one delegated listener).
+  document.addEventListener('click', function (e) {
+    var el = e.target.closest('a, button, .chip');
+    if (!el) return;
+    if (el.classList.contains('chip')) {
+      track('chip_click', { label: labelOf(el) });
+    } else if (el.tagName === 'A') {
+      var href = el.getAttribute('href') || '';
+      var target = href.charAt(0) === '#' ? href : (href.indexOf('mailto:') === 0 ? 'mailto' : el.hostname);
+      track('link_click', { label: labelOf(el), link_target: target });
+    } else {
+      track('button_click', { label: labelOf(el) });
+    }
+  });
+  // FAQ toggles.
+  document.querySelectorAll('.faq-list details').forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      track('faq_toggle', { label: labelOf(d.querySelector('summary')), state: d.open ? 'open' : 'close' });
+    });
+  });
+  // Section views, once per section.
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        var visible = en.intersectionRatio >= 0.35 || en.intersectionRect.height >= window.innerHeight * 0.5;
+        if (en.isIntersecting && visible) {
+          track('section_view', { section_id: en.target.getAttribute('data-section') });
+          io.unobserve(en.target);
+        }
+      });
+    }, { threshold: [0, 0.1, 0.2, 0.35, 0.5] });
+    document.querySelectorAll('[data-section]').forEach(function (s) { io.observe(s); });
+  }
+
+  /* ---------- Header border on scroll ---------- */
+  var header = document.getElementById('site-header');
+  function onScroll() { header.classList.toggle('is-scrolled', window.scrollY > 8); }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+
+  /* ---------- Grid overlay ---------- */
+  var gridBtn = document.getElementById('grid-toggle');
+  var gridOverlay = document.getElementById('grid-overlay');
+  gridBtn.addEventListener('click', function () {
+    var on = gridBtn.getAttribute('aria-pressed') !== 'true';
+    gridBtn.setAttribute('aria-pressed', String(on));
+    gridBtn.textContent = on ? 'Hide grid' : 'Show grid';
+    gridOverlay.hidden = !on;
+  });
+
+  /* ---------- Join form ---------- */
+  var form = document.getElementById('join-form');
+  var summary = document.getElementById('error-summary');
+  var summaryTitle = document.getElementById('error-summary-title');
+  var errorList = document.getElementById('error-list');
+  var netError = document.getElementById('net-error');
+  var submitBtn = document.getElementById('submit-btn');
+  var submitLabel = document.getElementById('submit-label');
+  var success = document.getElementById('success');
+  var successTitle = document.getElementById('success-title');
+  var email = document.getElementById('email');
+  var priceGroup = document.getElementById('price-group');
+  var priceError = document.getElementById('price-error');
+  var emailError = document.getElementById('email-error');
+  var priceInputs = form.querySelectorAll('input[name="price"]');
+  var EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+  var MSG = {
+    price: 'Choose a price, or pick "Not sure yet"',
+    email: 'Enter an email like name@example.com'
+  };
+  var sb = null;
+  var started = false;
+
+  function getClient() {
+    if (sb) return sb;
+    if (!supabaseConfigured || !window.supabase) return null;
+    var key = CONFIG.SUPABASE_ANON_KEY;
+    // Refuse anything that looks like a privileged key.
+    if (/^sb_secret_/.test(key) || /service_role/.test(decodeJwtRole(key))) {
+      console.error('Guardian Line: SUPABASE_ANON_KEY is a secret/service_role key. Use the public anon key only.');
+      return null;
+    }
+    sb = window.supabase.createClient(CONFIG.SUPABASE_URL, key, {
+      auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }
+    });
+    return sb;
+  }
+  function decodeJwtRole(k) {
+    try { return JSON.parse(atob(k.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))).role || ''; } catch (_e) { return ''; }
+  }
+
+  form.addEventListener('focusin', function (e) {
+    if (started || e.target.id === 'company') return;
+    started = true;
+    track('form_start', { form_id: 'join' });
+  });
+  priceInputs.forEach(function (r) {
+    r.addEventListener('change', function () { setPriceError(false); });
+  });
+  form.querySelectorAll('input[type="radio"]').forEach(function (r) {
+    r.addEventListener('change', function () { track('option_select', { group: r.name, value: r.value }); });
+  });
+  email.addEventListener('input', function () {
+    if (email.getAttribute('aria-invalid') === 'true' && EMAIL_RE.test(email.value.trim())) setEmailError(false);
+  });
+
+  function setPriceError(on) {
+    priceError.hidden = !on;
+    priceGroup.classList.toggle('is-invalid', on);
+    priceInputs.forEach(function (r) { if (on) r.setAttribute('aria-invalid', 'true'); else r.removeAttribute('aria-invalid'); });
+  }
+  function setEmailError(on) {
+    emailError.hidden = !on;
+    if (on) email.setAttribute('aria-invalid', 'true'); else email.removeAttribute('aria-invalid');
+  }
+  function validate() {
+    var errs = [];
+    if (!form.elements.price.value) errs.push({ field: 'price', target: 'price-8', msg: MSG.price });
+    if (!EMAIL_RE.test(email.value.trim())) errs.push({ field: 'email', target: 'email', msg: MSG.email });
+    return errs;
+  }
+  function clearErrors() {
+    setPriceError(false);
+    setEmailError(false);
+    summary.hidden = true;
+    errorList.innerHTML = '';
+    netError.hidden = true;
+  }
+  function showErrors(errs) {
+    clearErrors();
+    summaryTitle.textContent = errs.length === 1 ? 'Please fix 1 thing' : 'Please fix ' + errs.length + ' things';
+    errs.forEach(function (er) {
+      var li = document.createElement('li');
+      var a = document.createElement('a');
+      a.href = '#' + er.target;
+      a.textContent = er.msg;
+      a.addEventListener('click', function (ev) {
+        ev.preventDefault();
+        var t = document.getElementById(er.target);
+        t.focus();
+        t.scrollIntoView({ block: 'center' });
+      });
+      li.appendChild(a);
+      errorList.appendChild(li);
+      if (er.field === 'price') setPriceError(true);
+      if (er.field === 'email') setEmailError(true);
+    });
+    summary.hidden = false;
+    summary.focus();
+  }
+  function setLoading(on) {
+    submitBtn.disabled = on;
+    submitBtn.classList.toggle('is-loading', on);
+    form.setAttribute('aria-busy', on ? 'true' : 'false');
+    submitLabel.textContent = on ? 'Sending…' : 'Join the founding list';
+  }
+  function showSuccess() {
+    form.hidden = true;
+    success.hidden = false;
+    successTitle.focus();
+  }
+  function showNetError() {
+    netError.hidden = false;
+    netError.focus();
+  }
+  function resetAll() {
+    form.reset();
+    clearErrors();
+    setLoading(false);
+    form.hidden = false;
+    success.hidden = true;
+  }
+  function wait(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+
+  function save(payload) {
+    var client = getClient();
+    if (!client) {
+      if (isLocal && !supabaseConfigured) {
+        console.warn('Guardian Line: Supabase is not configured, so this signup was NOT saved (localhost demo mode).');
+        return Promise.resolve({ ok: true, demo: true });
+      }
+      return Promise.resolve({ ok: false, reason: supabaseConfigured ? 'client_unavailable' : 'not_configured' });
+    }
+    // No .select(): anon has INSERT only, so we must not ask for the row back.
+    return client.from(TABLE).insert(payload).then(function (res) {
+      return res.error ? { ok: false, reason: 'insert_error' } : { ok: true };
+    }, function () { return { ok: false, reason: 'network' }; });
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (submitBtn.disabled) return;
+    // Honeypot: bots fill this. Stop silently.
+    if (form.elements.company.value) return;
+
+    var errs = validate();
+    if (errs.length) {
+      showErrors(errs);
+      track('form_validation_error', { form_id: 'join', fields: errs.map(function (x) { return x.field; }).join(','), error_count: errs.length });
+      return;
+    }
+    clearErrors();
+    setLoading(true);
+
+    var fd = form.elements;
+    var payload = {
+      price: fd.price.value,
+      email: email.value.trim().toLowerCase(),
+      first_name: fd.first_name.value.trim() || null,
+      who: fd.who.value || null,
+      worry: fd.worry.value.trim() || null,
+      user_agent: (navigator.userAgent || '').slice(0, 512)
+    };
+
+    Promise.all([save(payload), wait(MIN_LOADING_MS)]).then(function (r) {
+      var res = r[0];
+      setLoading(false);
+      if (res.ok) {
+        showSuccess();
+        track('form_submit_success', { form_id: 'join', price: payload.price, who: payload.who || 'not_set' });
+      } else {
+        showNetError();
+        track('form_submit_failure', { form_id: 'join', reason: res.reason });
+      }
+    });
+  });
+
+  /* ---------- Share link on success ---------- */
+  document.getElementById('share-link').addEventListener('click', function (e) {
+    e.preventDefault();
+    var url = location.origin + location.pathname;
+    if (navigator.share) {
+      navigator.share({ title: document.title, url: url }).catch(function () {});
+    } else {
+      location.href = 'mailto:?subject=' + encodeURIComponent(document.title) + '&body=' + encodeURIComponent(url);
+    }
+  });
+
+  /* ---------- Preview states (design review only; never writes to Supabase or GA form events) ---------- */
+  document.querySelectorAll('[data-preview]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var s = b.getAttribute('data-preview');
+      resetAll();
+      if (s === 'error') {
+        email.value = 'margaret@';
+        showErrors(validate());
+      } else if (s === 'sending') {
+        setLoading(true);
+      } else if (s === 'network') {
+        document.getElementById('price-12').checked = true;
+        email.value = 'sarah@example.com';
+        showNetError();
+      } else if (s === 'success') {
+        showSuccess();
+      }
+    });
+  });
+})();
+</script>
+</body>
+</html>
